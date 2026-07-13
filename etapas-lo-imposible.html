@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Etapas de Intervención Psicosocial · Lo Imposible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --tide-deep:#0B3B40;
+    --tide-mid:#155A5F;
+    --sand:#C97B34;
+    --sand-light:#E7A85F;
+    --foam:#F6F2E9;
+    --paper:#FBF9F4;
+    --ink:#0E2A2C;
+    --ink-soft:#4B6467;
+    --line:#D8CFBC;
+    --danger:#B23B2E;
+    --ok:#3E7A5B;
+    --radius:14px;
+    --shadow: 0 10px 30px -12px rgba(11,59,64,0.25);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,h4{font-family:'Fraunces', serif; margin:0; letter-spacing:-0.01em;}
+  a{color:inherit;}
+  .mono{font-family:'IBM Plex Mono', monospace;}
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    background:linear-gradient(180deg, var(--tide-deep), var(--tide-mid));
+    color:var(--foam);
+    padding:22px 24px 60px;
+    position:relative;
+    overflow:hidden;
+  }
+  .topbar::after{
+    content:"";
+    position:absolute; left:0; right:0; bottom:0; height:38px;
+    background:
+      radial-gradient(circle at 10% 100%, transparent 12px, var(--paper) 13px) 0 0/60px 40px repeat-x,
+      var(--paper);
+    -webkit-mask: none;
+    opacity:0;
+  }
+  .wave-divider{
+    display:block; width:100%; height:44px; margin-top:-2px;
+  }
+  .wave-divider path{fill:var(--paper);}
+  .topbar-inner{max-width:980px; margin:0 auto; position:relative; z-index:2;}
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--sand-light); margin-bottom:10px;
+  }
+  .topbar h1{font-size:clamp(28px,4vw,42px); font-weight:600; color:#fff; max-width:680px;}
+  .topbar p.sub{margin-top:12px; color:#CFE3E0; max-width:600px; font-size:15.5px;}
+  .film-tag{
+    display:inline-flex; align-items:center; gap:8px; margin-top:18px;
+    background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18);
+    padding:7px 14px; border-radius:100px; font-size:13.5px;
+  }
+  .film-tag .dot{width:7px; height:7px; border-radius:50%; background:var(--sand-light);}
+
+  /* ---------- Tabs ---------- */
+  .tabs{
+    max-width:980px; margin:-30px auto 0; padding:0 24px;
+    position:relative; z-index:3;
+  }
+  .tabnav{
+    display:flex; gap:6px; background:var(--foam); border:1px solid var(--line);
+    border-radius:100px; padding:6px; box-shadow:var(--shadow);
+  }
+  .tabbtn{
+    flex:1; text-align:center; padding:12px 10px; border-radius:100px;
+    border:none; background:transparent; cursor:pointer;
+    font-family:'IBM Plex Sans', sans-serif; font-weight:600; font-size:14px;
+    color:var(--ink-soft); transition:.2s ease;
+  }
+  .tabbtn.active{background:var(--tide-deep); color:#fff;}
+  .tabbtn:not(.active):hover{background:#EFE9DA;}
+
+  .wrap{max-width:980px; margin:0 auto; padding:36px 24px 90px;}
+  .view{display:none;}
+  .view.active{display:block; animation:fadein .35s ease;}
+  @keyframes fadein{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+
+  .section-head{margin-bottom:26px;}
+  .section-head h2{font-size:26px; font-weight:600; color:var(--tide-deep);}
+  .section-head p{color:var(--ink-soft); margin-top:8px; font-size:15px; max-width:640px;}
+
+  /* ---------- Tide line (stage progress) ---------- */
+  .tideline{
+    display:flex; gap:0; margin-bottom:30px; overflow-x:auto; padding-bottom:6px;
+  }
+  .tide-step{
+    flex:1; min-width:118px; text-align:center; position:relative; padding:0 6px 10px;
+  }
+  .tide-step .num{
+    width:34px; height:34px; border-radius:50%; background:var(--foam); border:2px solid var(--sand);
+    display:flex; align-items:center; justify-content:center; margin:0 auto 8px;
+    font-family:'IBM Plex Mono', monospace; font-weight:500; font-size:13px; color:var(--tide-deep);
+  }
+  .tide-step .label{font-size:12px; color:var(--ink-soft); font-weight:600; line-height:1.3;}
+  .tide-step::before{
+    content:""; position:absolute; top:17px; left:-50%; width:100%; height:2px;
+    background:var(--line); z-index:-1;
+  }
+  .tide-step:first-child::before{display:none;}
+
+  /* ---------- Stage cards (Aprender) ---------- */
+  .stage-card{
+    background:var(--foam); border:1px solid var(--line); border-radius:var(--radius);
+    padding:22px 24px; margin-bottom:16px;
+  }
+  .stage-card .head{display:flex; align-items:baseline; gap:14px; margin-bottom:10px;}
+  .stage-card .idx{
+    font-family:'IBM Plex Mono', monospace; color:var(--sand); font-weight:600; font-size:14px;
+  }
+  .stage-card h3{font-size:20px; color:var(--tide-deep); font-weight:600;}
+  .stage-card .obj{font-style:italic; color:var(--ink-soft); font-size:14px; margin-bottom:12px;}
+  .stage-card .grid2{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:14px;}
+  @media (max-width:640px){.stage-card .grid2{grid-template-columns:1fr;}}
+  .stage-card .block h4{font-size:12.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-soft); font-weight:600; margin-bottom:6px;}
+  .stage-card ul{margin:0; padding-left:18px; font-size:14.5px;}
+  .stage-card li{margin-bottom:4px;}
+
+  /* ---------- Identificar (guided writing) ---------- */
+  .student-info{
+    background:var(--tide-deep); border-radius:var(--radius); padding:20px 22px; margin-bottom:24px;
+    display:grid; grid-template-columns:1fr 1fr; gap:14px;
+  }
+  @media (max-width:640px){.student-info{grid-template-columns:1fr;}}
+  .student-info label{display:block; color:#CFE3E0; font-size:12.5px; margin-bottom:6px; font-weight:600; text-transform:uppercase; letter-spacing:.05em;}
+  .student-info input{
+    width:100%; padding:10px 12px; border-radius:8px; border:1px solid rgba(255,255,255,0.2);
+    background:rgba(255,255,255,0.08); color:#fff; font-family:'IBM Plex Sans'; font-size:14.5px;
+  }
+  .student-info input::placeholder{color:#9FC1BE;}
+  .student-info input:focus{outline:2px solid var(--sand-light); outline-offset:1px;}
+
+  .guide-card{
+    background:#fff; border:1px solid var(--line); border-radius:var(--radius);
+    padding:22px 24px; margin-bottom:18px; box-shadow:0 1px 0 rgba(11,59,64,0.03);
+  }
+  .guide-card .ghead{display:flex; align-items:center; gap:12px; margin-bottom:8px;}
+  .guide-card .gnum{
+    width:30px; height:30px; border-radius:50%; background:var(--sand); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; flex-shrink:0;
+  }
+  .guide-card h3{font-size:18px; color:var(--tide-deep);}
+  .guide-card .question{
+    background:var(--foam); border-left:3px solid var(--sand); padding:10px 14px; border-radius:6px;
+    font-size:14.5px; color:var(--ink); margin:12px 0 16px;
+  }
+  .fieldrow{display:grid; grid-template-columns:120px 1fr; gap:14px; margin-bottom:12px;}
+  @media (max-width:640px){.fieldrow{grid-template-columns:1fr;}}
+  .fieldrow label{font-size:13px; font-weight:600; color:var(--ink-soft); align-self:start; padding-top:9px;}
+  .fieldrow input, .fieldrow textarea{
+    width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px;
+    font-family:'IBM Plex Sans'; font-size:14.5px; color:var(--ink); background:var(--paper);
+    resize:vertical;
+  }
+  .fieldrow textarea{min-height:72px;}
+  .fieldrow input:focus, .fieldrow textarea:focus{outline:2px solid var(--sand); outline-offset:1px; border-color:var(--sand);}
+
+  .submit-bar{
+    display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+    background:var(--foam); border:1px solid var(--line); border-radius:var(--radius); padding:18px 22px; margin-top:8px;
+  }
+  .btn{
+    padding:12px 22px; border-radius:100px; border:none; cursor:pointer;
+    font-family:'IBM Plex Sans'; font-weight:600; font-size:14.5px; transition:.2s ease;
+  }
+  .btn-primary{background:var(--tide-deep); color:#fff;}
+  .btn-primary:hover{background:var(--tide-mid);}
+  .btn-secondary{background:transparent; color:var(--tide-deep); border:1px solid var(--tide-deep);}
+  .status-msg{font-size:13.5px; color:var(--ink-soft);}
+  .status-msg.ok{color:var(--ok); font-weight:600;}
+  .status-msg.err{color:var(--danger); font-weight:600;}
+
+  /* ---------- Footer / teacher access ---------- */
+  .footer-access{
+    text-align:center; padding:30px 24px 50px; color:var(--ink-soft); font-size:13px;
+  }
+  .footer-access button{
+    background:none; border:none; color:var(--ink-soft); text-decoration:underline; cursor:pointer; font-size:13px;
+  }
+
+  /* ---------- Modal (teacher panel) ---------- */
+  .modal-overlay{
+    display:none; position:fixed; inset:0; background:rgba(11,42,44,0.55); z-index:50;
+    align-items:center; justify-content:center; padding:20px;
+  }
+  .modal-overlay.active{display:flex;}
+  .modal{
+    background:#fff; border-radius:var(--radius); max-width:920px; width:100%;
+    max-height:88vh; overflow-y:auto; padding:28px 30px; box-shadow:var(--shadow);
+  }
+  .modal h2{color:var(--tide-deep); font-size:22px; margin-bottom:6px;}
+  .modal .close-x{float:right; background:none; border:none; font-size:22px; cursor:pointer; color:var(--ink-soft);}
+  .pw-gate{max-width:320px; margin:20px auto;}
+  .pw-gate input{width:100%; padding:11px 14px; border:1px solid var(--line); border-radius:8px; font-size:15px; margin-bottom:12px;}
+  .table-wrap{overflow-x:auto; margin-top:16px;}
+  table{width:100%; border-collapse:collapse; font-size:13px;}
+  th,td{padding:9px 10px; text-align:left; border-bottom:1px solid var(--line); vertical-align:top;}
+  th{background:var(--foam); font-weight:600; color:var(--tide-deep); position:sticky; top:0;}
+  .entry-detail{background:var(--foam); border-radius:10px; padding:14px 16px; margin-top:8px; font-size:13.5px;}
+  .entry-detail b{color:var(--tide-deep);}
+  .toolbar{display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;}
+  .empty-note{color:var(--ink-soft); font-size:14px; padding:20px 0; text-align:center;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="eyebrow">Modelos y Técnicas de Intervención Psicosocial</div>
+    <h1>Las etapas de la intervención, leídas en una tragedia real</h1>
+    <p class="sub">Analiza <em>Lo Imposible</em> (2012) —basada en el tsunami de 2004— para reconocer cómo se despliega, escena a escena, un proceso completo de intervención psicosocial en crisis.</p>
+    <div class="film-tag"><span class="dot"></span> Lo Imposible · J.A. Bayona, 2012</div>
+  </div>
+  <svg class="wave-divider" viewBox="0 0 1200 44" preserveAspectRatio="none"><path d="M0,20 C150,45 350,0 600,20 C850,40 1050,0 1200,18 L1200,44 L0,44 Z"></path></svg>
+</div>
+
+<div class="tabs">
+  <div class="tabnav">
+    <button class="tabbtn active" data-view="aprender">1 · Aprender las etapas</button>
+    <button class="tabbtn" data-view="identificar">2 · Identificar en la película</button>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- ================= VIEW 1: APRENDER ================= -->
+  <div class="view active" id="view-aprender">
+    <div class="section-head">
+      <h2>Las 7 etapas de la intervención psicosocial en crisis</h2>
+      <p>Revisa cada etapa antes de pasar al análisis fílmico. Cada tarjeta resume su objetivo, las acciones típicas del interviniente y los indicadores que permiten reconocerla en un caso real.</p>
+    </div>
+
+    <div class="tideline" id="tideline-learn"></div>
+
+    <div id="stage-cards"></div>
+  </div>
+
+  <!-- ================= VIEW 2: IDENTIFICAR ================= -->
+  <div class="view" id="view-identificar">
+    <div class="section-head">
+      <h2>Identifica cada etapa en Lo Imposible</h2>
+      <p>Para cada etapa, ubica una escena de la película, descríbela y argumenta qué rol cumpliría un psicólogo interviniente en ese momento.</p>
+    </div>
+
+    <div class="student-info">
+      <div>
+        <label for="in-nombre">Nombre completo</label>
+        <input type="text" id="in-nombre" placeholder="Apellidos y nombres">
+      </div>
+      <div>
+        <label for="in-paralelo">Curso / Paralelo</label>
+        <input type="text" id="in-paralelo" placeholder="Ej. 5to A">
+      </div>
+    </div>
+
+    <div id="guide-cards"></div>
+
+    <div class="submit-bar">
+      <div class="status-msg" id="submit-status">Completa las 7 etapas y envía tu trabajo.</div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-secondary" id="btn-save-draft">Guardar borrador</button>
+        <button class="btn btn-secondary" id="btn-export-pdf">Exportar PDF</button>
+        <button class="btn btn-primary" id="btn-submit">Enviar actividad</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer-access">
+  Universidad Politécnica Salesiana · Campus María Auxiliadora &nbsp;·&nbsp;
+  <button id="btn-open-teacher">Panel docente</button>
+</div>
+
+<!-- ================= TEACHER PANEL MODAL ================= -->
+<div class="modal-overlay" id="teacher-modal">
+  <div class="modal">
+    <button class="close-x" id="btn-close-teacher">&times;</button>
+    <h2>Panel docente</h2>
+    <div id="teacher-gate">
+      <p style="color:var(--ink-soft); font-size:14px;">Ingresa la contraseña para ver las entregas.</p>
+      <div class="pw-gate">
+        <input type="password" id="teacher-pw" placeholder="Contraseña">
+        <button class="btn btn-primary" style="width:100%;" id="btn-check-pw">Ingresar</button>
+        <div class="status-msg err" id="pw-error" style="margin-top:8px;"></div>
+      </div>
+    </div>
+    <div id="teacher-content" style="display:none;">
+      <p style="color:var(--ink-soft); font-size:14px;">Entregas guardadas localmente en este dispositivo y/o en la hoja de cálculo conectada.</p>
+      <div class="toolbar">
+        <button class="btn btn-secondary" id="btn-export-csv">Exportar CSV</button>
+        <button class="btn btn-secondary" id="btn-refresh">Actualizar</button>
+        <button class="btn btn-secondary" id="btn-clear-all" style="border-color:var(--danger); color:var(--danger);">Borrar todo (local)</button>
+      </div>
+      <div class="table-wrap">
+        <table id="entries-table">
+          <thead><tr><th>Fecha</th><th>Nombre</th><th>Paralelo</th><th>Estado</th><th></th></tr></thead>
+          <tbody id="entries-tbody"></tbody>
+        </table>
+        <div class="empty-note" id="empty-note" style="display:none;">Aún no hay entregas registradas.</div>
+      </div>
+      <div id="entry-detail-panel"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   CONFIG
+========================================================= */
+const WEBHOOK_URL = "YOUR_GOOGLE_APPS_SCRIPT_URL_HERE"; // reemplazar con el webhook de Apps Script
+const TEACHER_PASSWORD = "palma2025";
+const STORAGE_KEY = "loimposible_etapas_submissions";
+const DRAFT_KEY = "loimposible_etapas_draft";
+
+/* =========================================================
+   DATA: 7 etapas
+========================================================= */
+const ETAPAS = [
+  {
+    id: "deteccion",
+    n: 1,
+    nombre: "Detección / Alerta inicial",
+    objetivo: "Reconocer que ha ocurrido un evento crítico y que existe una población afectada que requiere atención.",
+    acciones: ["Identificación de la magnitud del evento", "Primer contacto con personas afectadas", "Activación de protocolos de emergencia"],
+    indicadores: ["Caos y desorientación generalizada", "Ausencia de estructura de respuesta", "Personas heridas o en shock"],
+    pregunta: "¿En qué escena se hace evidente que ha ocurrido el evento crítico y que hay una población que necesita ayuda inmediata? ¿Qué reacciones observas en las personas afectadas?"
+  },
+  {
+    id: "evaluacion",
+    n: 2,
+    nombre: "Evaluación diagnóstica",
+    objetivo: "Valorar el estado físico, emocional y social de los afectados para determinar necesidades prioritarias.",
+    acciones: ["Entrevista inicial y observación clínica", "Identificación de recursos y redes disponibles", "Registro de datos de identificación"],
+    indicadores: ["Preguntas sobre el estado de la persona", "Revisión de lesiones o afectación emocional", "Búsqueda de información sobre familiares"],
+    pregunta: "¿Qué escena muestra una evaluación del estado de una persona afectada (físico, emocional o social)? ¿Quién realiza esa evaluación y qué información recoge?"
+  },
+  {
+    id: "priorizacion",
+    n: 3,
+    nombre: "Priorización / Triage",
+    objetivo: "Clasificar a los afectados según urgencia y gravedad para asignar recursos limitados de forma eficiente.",
+    acciones: ["Clasificación por gravedad", "Distribución de recursos escasos (personal, insumos, tiempo)", "Toma de decisiones bajo presión"],
+    indicadores: ["Espacios saturados de personas", "Decisiones visibles sobre a quién atender primero", "Tensión por recursos limitados"],
+    pregunta: "¿En qué momento se observa una decisión de priorización —quién es atendido primero y por qué? Describe el contexto de saturación o escasez de recursos."
+  },
+  {
+    id: "planificacion",
+    n: 4,
+    nombre: "Planificación de la intervención",
+    objetivo: "Diseñar un curso de acción concreto a partir de la evaluación: qué hacer, con quién y en qué orden.",
+    acciones: ["Definición de objetivos inmediatos", "Distribución de responsabilidades", "Anticipación de obstáculos"],
+    indicadores: ["Una persona organiza una búsqueda o un plan de acción", "Se delegan tareas o se piden apoyos específicos", "Se toman decisiones sobre próximos pasos"],
+    pregunta: "¿Qué escena muestra a un personaje trazando un plan de acción (a quién buscar, dónde ir, con quién dejar a alguien)? ¿Qué objetivo inmediato persigue ese plan?"
+  },
+  {
+    id: "ejecucion",
+    n: 5,
+    nombre: "Ejecución / Implementación",
+    objetivo: "Poner en marcha las acciones planificadas, activando redes de apoyo formales e informales.",
+    acciones: ["Acompañamiento directo a los afectados", "Activación de redes de apoyo espontáneas", "Adaptación del plan sobre la marcha"],
+    indicadores: ["Personas desconocidas ayudándose entre sí", "Acciones concretas de búsqueda, cuidado o auxilio", "Cambios de plan ante nuevas dificultades"],
+    pregunta: "¿Qué escena representa mejor la ejecución de una acción de ayuda —ya sea de un profesional o de una red de apoyo espontánea entre sobrevivientes? Descríbela."
+  },
+  {
+    id: "seguimiento",
+    n: 6,
+    nombre: "Seguimiento y coordinación de redes",
+    objetivo: "Mantener el contacto, monitorear la evolución del caso y coordinar entre distintos actores e instituciones.",
+    acciones: ["Sistemas de registro y localización de personas", "Comunicación entre instituciones y familias", "Monitoreo continuo del estado de los afectados"],
+    indicadores: ["Listas, tableros o sistemas de mensajes para reunificación", "Coordinación entre distintos puntos de atención", "Actualización de información sobre personas buscadas"],
+    pregunta: "¿Qué escena muestra un mecanismo de coordinación o seguimiento —como listas, mensajes o sistemas para reunificar personas? ¿Qué actores participan en esa coordinación?"
+  },
+  {
+    id: "cierre",
+    n: 7,
+    nombre: "Cierre y reintegración",
+    objetivo: "Consolidar los logros de la intervención y acompañar el retorno a la vida cotidiana o a un nuevo equilibrio.",
+    acciones: ["Reunificación familiar o cierre del caso", "Evaluación de secuelas y necesidades futuras", "Transición hacia el apoyo a largo plazo"],
+    indicadores: ["Reencuentros", "Regreso a un entorno seguro", "Señales de cierre del episodio de crisis"],
+    pregunta: "¿Qué escena representa el cierre del proceso de intervención (reencuentro, retorno a casa, resolución)? ¿Qué necesidades futuras crees que quedan abiertas para esta familia?"
+  }
+];
+
+/* =========================================================
+   RENDER: Aprender
+========================================================= */
+function renderTideline(targetId){
+  const el = document.getElementById(targetId);
+  el.innerHTML = ETAPAS.map(e => `
+    <div class="tide-step">
+      <div class="num">${e.n}</div>
+      <div class="label">${e.nombre.split(" / ")[0]}</div>
+    </div>
+  `).join("");
+}
+renderTideline("tideline-learn");
+
+function renderStageCards(){
+  const el = document.getElementById("stage-cards");
+  el.innerHTML = ETAPAS.map(e => `
+    <div class="stage-card">
+      <div class="head">
+        <span class="idx">ETAPA ${e.n}</span>
+        <h3>${e.nombre}</h3>
+      </div>
+      <div class="obj">${e.objetivo}</div>
+      <div class="grid2">
+        <div class="block">
+          <h4>Acciones típicas</h4>
+          <ul>${e.acciones.map(a => `<li>${a}</li>`).join("")}</ul>
+        </div>
+        <div class="block">
+          <h4>Cómo reconocerla</h4>
+          <ul>${e.indicadores.map(i => `<li>${i}</li>`).join("")}</ul>
+        </div>
+      </div>
+    </div>
+  `).join("");
+}
+renderStageCards();
+
+/* =========================================================
+   RENDER: Identificar (guía + escritura)
+========================================================= */
+function renderGuideCards(){
+  const el = document.getElementById("guide-cards");
+  el.innerHTML = ETAPAS.map(e => `
+    <div class="guide-card">
+      <div class="ghead">
+        <div class="gnum">${e.n}</div>
+        <h3>${e.nombre}</h3>
+      </div>
+      <div class="question">${e.pregunta}</div>
+      <div class="fieldrow">
+        <label for="minuto-${e.id}">Minuto aprox.</label>
+        <input type="text" id="minuto-${e.id}" placeholder="Ej. 00:42:10">
+      </div>
+      <div class="fieldrow">
+        <label for="escena-${e.id}">Descripción de la escena</label>
+        <textarea id="escena-${e.id}" placeholder="Describe qué ocurre en la escena que ubicaste..."></textarea>
+      </div>
+      <div class="fieldrow">
+        <label for="rol-${e.id}">Rol del psicólogo interviniente</label>
+        <textarea id="rol-${e.id}" placeholder="¿Qué haría un psicólogo en este momento?"></textarea>
+      </div>
+    </div>
+  `).join("");
+}
+renderGuideCards();
+
+/* =========================================================
+   Tabs
+========================================================= */
+document.querySelectorAll(".tabbtn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tabbtn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("view-" + btn.dataset.view).classList.add("active");
+    window.scrollTo({top:0, behavior:"smooth"});
+  });
+});
+
+/* =========================================================
+   Draft save / load (localStorage, per-browser autosave)
+========================================================= */
+function collectForm(){
+  const data = {
+    nombre: document.getElementById("in-nombre").value.trim(),
+    paralelo: document.getElementById("in-paralelo").value.trim(),
+    respuestas: {}
+  };
+  ETAPAS.forEach(e => {
+    data.respuestas[e.id] = {
+      etapa: e.nombre,
+      minuto: document.getElementById("minuto-" + e.id).value.trim(),
+      escena: document.getElementById("escena-" + e.id).value.trim(),
+      rol: document.getElementById("rol-" + e.id).value.trim()
+    };
+  });
+  return data;
+}
+
+function fillForm(data){
+  if(!data) return;
+  document.getElementById("in-nombre").value = data.nombre || "";
+  document.getElementById("in-paralelo").value = data.paralelo || "";
+  ETAPAS.forEach(e => {
+    const r = (data.respuestas && data.respuestas[e.id]) || {};
+    document.getElementById("minuto-" + e.id).value = r.minuto || "";
+    document.getElementById("escena-" + e.id).value = r.escena || "";
+    document.getElementById("rol-" + e.id).value = r.rol || "";
+  });
+}
+
+(function loadDraft(){
+  try{
+    const saved = JSON.parse(localStorage.getItem(DRAFT_KEY));
+    if(saved) fillForm(saved);
+  }catch(e){}
+})();
+
+document.getElementById("btn-save-draft").addEventListener("click", () => {
+  const data = collectForm();
+  localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+  const status = document.getElementById("submit-status");
+  status.textContent = "Borrador guardado en este dispositivo.";
+  status.className = "status-msg ok";
+});
+
+/* =========================================================
+   Submit
+========================================================= */
+function isComplete(data){
+  if(!data.nombre || !data.paralelo) return false;
+  return ETAPAS.every(e => {
+    const r = data.respuestas[e.id];
+    return r.minuto && r.escena && r.rol;
+  });
+}
+
+async function submitEntry(){
+  const status = document.getElementById("submit-status");
+  const data = collectForm();
+
+  if(!isComplete(data)){
+    status.textContent = "Completa tu nombre, paralelo y todas las etapas antes de enviar.";
+    status.className = "status-msg err";
+    return;
+  }
+
+  const entry = {
+    id: "sub_" + Date.now() + "_" + Math.random().toString(36).slice(2,8),
+    fecha: new Date().toISOString(),
+    ...data
+  };
+
+  // Guardar local siempre
+  let all = [];
+  try{ all = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }catch(e){ all = []; }
+  all.push(entry);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+  localStorage.removeItem(DRAFT_KEY);
+
+  status.textContent = "Enviando...";
+  status.className = "status-msg";
+
+  // Intentar enviar al webhook de Google Apps Script
+  try{
+    if(WEBHOOK_URL && WEBHOOK_URL.indexOf("YOUR_GOOGLE_APPS_SCRIPT_URL_HERE") === -1){
+      await fetch(WEBHOOK_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify(entry)
+      });
+    }
+    status.textContent = "✓ Actividad enviada correctamente. ¡Gracias!";
+    status.className = "status-msg ok";
+  }catch(err){
+    status.textContent = "✓ Guardado en este dispositivo (sin conexión al servidor). Tu docente puede revisarlo desde el panel.";
+    status.className = "status-msg ok";
+  }
+}
+
+document.getElementById("btn-submit").addEventListener("click", submitEntry);
+
+/* =========================================================
+   Exportar PDF (respuestas del estudiante)
+========================================================= */
+function exportPDF(){
+  const status = document.getElementById("submit-status");
+  const data = collectForm();
+
+  if(!data.nombre){
+    status.textContent = "Escribe tu nombre antes de exportar el PDF.";
+    status.className = "status-msg err";
+    return;
+  }
+  if(!window.jspdf){
+    status.textContent = "No se pudo cargar el generador de PDF. Verifica tu conexión a internet.";
+    status.className = "status-msg err";
+    return;
+  }
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: "pt", format: "a4" });
+  const pageW = doc.internal.pageSize.getWidth();
+  const marginX = 48;
+  const maxW = pageW - marginX * 2;
+  let y = 56;
+
+  const tideDeep = [11, 59, 64];
+  const sand = [201, 123, 52];
+  const inkSoft = [75, 100, 103];
+
+  function ensureSpace(h){
+    if(y + h > 780){
+      doc.addPage();
+      y = 56;
+    }
+  }
+
+  // Encabezado
+  doc.setFillColor(...tideDeep);
+  doc.rect(0, 0, pageW, 86, "F");
+  doc.setTextColor(255,255,255);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(16);
+  doc.text("Etapas de intervención psicosocial", marginX, 36);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(11);
+  doc.text("Análisis fílmico · Lo Imposible (2012)", marginX, 54);
+  doc.setFontSize(9.5);
+  doc.text("Modelos y Técnicas de Intervención Psicosocial · UPS", marginX, 70);
+
+  y = 112;
+  doc.setTextColor(20,40,42);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(12);
+  doc.text(`Estudiante: ${data.nombre}`, marginX, y);
+  y += 16;
+  doc.text(`Paralelo: ${data.paralelo || "—"}`, marginX, y);
+  y += 10;
+  doc.setDrawColor(216, 207, 188);
+  doc.line(marginX, y+8, pageW - marginX, y+8);
+  y += 30;
+
+  ETAPAS.forEach(e => {
+    const r = data.respuestas[e.id] || {};
+    ensureSpace(90);
+
+    doc.setFillColor(...sand);
+    doc.circle(marginX + 8, y - 4, 9, "F");
+    doc.setTextColor(255,255,255);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9);
+    doc.text(String(e.n), marginX + 8, y - 1, { align: "center" });
+
+    doc.setTextColor(...tideDeep);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(12.5);
+    doc.text(e.nombre, marginX + 24, y);
+    y += 16;
+
+    doc.setTextColor(...inkSoft);
+    doc.setFont("helvetica", "italic");
+    doc.setFontSize(9.5);
+    doc.text(`Minuto aproximado: ${r.minuto || "—"}`, marginX + 24, y);
+    y += 16;
+
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(20,40,42);
+    doc.setFontSize(9.5);
+    doc.text("Escena:", marginX + 24, y);
+    y += 12;
+    doc.setFont("helvetica", "normal");
+    const escenaLines = doc.splitTextToSize(r.escena || "—", maxW - 24);
+    escenaLines.forEach(line => { ensureSpace(14); doc.text(line, marginX + 24, y); y += 13; });
+    y += 4;
+
+    doc.setFont("helvetica", "bold");
+    doc.text("Rol del psicólogo:", marginX + 24, y);
+    y += 12;
+    doc.setFont("helvetica", "normal");
+    const rolLines = doc.splitTextToSize(r.rol || "—", maxW - 24);
+    rolLines.forEach(line => { ensureSpace(14); doc.text(line, marginX + 24, y); y += 13; });
+
+    y += 20;
+  });
+
+  const safeName = data.nombre.replace(/[^a-zA-Z0-9]+/g, "_");
+  doc.save(`Etapas_LoImposible-${safeName}.pdf`);
+
+  status.textContent = "✓ PDF exportado.";
+  status.className = "status-msg ok";
+}
+
+document.getElementById("btn-export-pdf").addEventListener("click", exportPDF);
+
+/* =========================================================
+   Teacher panel
+========================================================= */
+const modal = document.getElementById("teacher-modal");
+document.getElementById("btn-open-teacher").addEventListener("click", () => {
+  modal.classList.add("active");
+});
+document.getElementById("btn-close-teacher").addEventListener("click", () => {
+  modal.classList.remove("active");
+});
+modal.addEventListener("click", (e) => { if(e.target === modal) modal.classList.remove("active"); });
+
+document.getElementById("btn-check-pw").addEventListener("click", checkPassword);
+document.getElementById("teacher-pw").addEventListener("keydown", (e) => { if(e.key === "Enter") checkPassword(); });
+
+function checkPassword(){
+  const val = document.getElementById("teacher-pw").value;
+  const err = document.getElementById("pw-error");
+  if(val === TEACHER_PASSWORD){
+    document.getElementById("teacher-gate").style.display = "none";
+    document.getElementById("teacher-content").style.display = "block";
+    err.textContent = "";
+    renderEntriesTable();
+  }else{
+    err.textContent = "Contraseña incorrecta.";
+  }
+}
+
+function getEntries(){
+  try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }catch(e){ return []; }
+}
+
+function renderEntriesTable(){
+  const entries = getEntries();
+  const tbody = document.getElementById("entries-tbody");
+  const emptyNote = document.getElementById("empty-note");
+  document.getElementById("entry-detail-panel").innerHTML = "";
+
+  if(entries.length === 0){
+    tbody.innerHTML = "";
+    emptyNote.style.display = "block";
+    return;
+  }
+  emptyNote.style.display = "none";
+
+  tbody.innerHTML = entries.slice().reverse().map((e, idx) => {
+    const realIdx = entries.length - 1 - idx;
+    const complete = isComplete(e);
+    const fecha = new Date(e.fecha).toLocaleString("es-EC");
+    return `
+      <tr>
+        <td class="mono">${fecha}</td>
+        <td>${e.nombre || "-"}</td>
+        <td>${e.paralelo || "-"}</td>
+        <td>${complete ? "✅ Completo" : "⚠️ Incompleto"}</td>
+        <td><button class="btn btn-secondary" style="padding:6px 12px; font-size:12.5px;" onclick="showDetail(${realIdx})">Ver</button></td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function showDetail(idx){
+  const entries = getEntries();
+  const e = entries[idx];
+  if(!e) return;
+  const panel = document.getElementById("entry-detail-panel");
+  let html = `<div class="entry-detail"><b>${e.nombre}</b> — ${e.paralelo}<br><span class="mono" style="font-size:12px;">${new Date(e.fecha).toLocaleString("es-EC")}</span><hr style="border:none;border-top:1px solid var(--line); margin:10px 0;">`;
+  ETAPAS.forEach(et => {
+    const r = e.respuestas[et.id] || {};
+    html += `<p><b>${et.n}. ${et.nombre}</b> · <span class="mono">${r.minuto || "—"}</span><br>
+      <i>Escena:</i> ${r.escena || "—"}<br>
+      <i>Rol del psicólogo:</i> ${r.rol || "—"}</p>`;
+  });
+  html += `</div>`;
+  panel.innerHTML = html;
+  panel.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+document.getElementById("btn-refresh").addEventListener("click", renderEntriesTable);
+
+document.getElementById("btn-clear-all").addEventListener("click", () => {
+  if(confirm("¿Borrar todas las entregas guardadas en este dispositivo? Esta acción no se puede deshacer.")){
+    localStorage.removeItem(STORAGE_KEY);
+    renderEntriesTable();
+  }
+});
+
+document.getElementById("btn-export-csv").addEventListener("click", () => {
+  const entries = getEntries();
+  if(entries.length === 0){ alert("No hay entregas para exportar."); return; }
+
+  const headers = ["Fecha","Nombre","Paralelo"];
+  ETAPAS.forEach(e => headers.push(`${e.nombre} - Minuto`, `${e.nombre} - Escena`, `${e.nombre} - Rol`));
+
+  const rows = entries.map(e => {
+    const row = [new Date(e.fecha).toLocaleString("es-EC"), e.nombre, e.paralelo];
+    ETAPAS.forEach(et => {
+      const r = e.respuestas[et.id] || {};
+      row.push(r.minuto || "", r.escena || "", r.rol || "");
+    });
+    return row;
+  });
+
+  const csvContent = [headers, ...rows].map(r =>
+    r.map(cell => `"${String(cell).replace(/"/g,'""')}"`).join(",")
+  ).join("\n");
+
+  const blob = new Blob(["\uFEFF" + csvContent], {type:"text/csv;charset=utf-8;"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "AC-Etapas_LoImposible-Bryan_Palma.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+});
+</script>
+</body>
+</html>
